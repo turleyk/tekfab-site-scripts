@@ -45,11 +45,20 @@ TF.ready(function () {
   var params;
   try { params = new URLSearchParams(window.location.search); } catch (e) { params = null; }
   var now = new Date().toISOString();
+  // Outside site = any referrer that is not TekFab or Zoho (forms, payments). AI assistants (chatgpt.com,
+  // perplexity.ai, ...) arrive this way; Desk sorts sites into source types, so no list is kept here.
+  var ref = document.referrer || '';
+  var refHost = '';
+  try { refHost = ref ? new URL(ref).hostname.toLowerCase() : ''; } catch (e) {}
+  var outside = refHost && !/(^|\.)tekfab\.co\.uk$/.test(refHost) && refHost.indexOf('zoho') === -1;
   if (!data.first_seen) {
     data.first_seen = now;
     data.landing = window.location.pathname;
-    var ref = document.referrer || '';
-    if (ref && ref.indexOf(window.location.hostname) === -1) { data.referrer = ref.split('?')[0]; }
+    if (outside) { data.referrer = ref.split('?')[0]; }
+  }
+  if (outside) {
+    data.last_referrer = ref.split('?')[0];
+    data.last_referrer_time = now;
   }
   function val(k) { var v = ''; params.forEach(function (pv, pk) { if (!v && pk.toLowerCase() === k) { v = pv; } }); return v; }
   var newClicks = keysOf(CLICK_RE);
@@ -76,7 +85,7 @@ TF.ready(function () {
     // Fall back to Google's own cookies when the address had no click ID.
     if (!out.gclid) { var aw = gclCookieId('_gcl_aw'); if (aw) { out.gclid = aw; out.gclid_from = 'cookie'; } }
     if (!out.gbraid) { var gb = gclCookieId('_gcl_gb'); if (gb) { out.gbraid = gb; } }
-    ['click_time', 'click_page', 'landing', 'first_seen', 'referrer'].forEach(function (k) { if (d[k]) { out[k] = d[k]; } });
+    ['click_time', 'click_page', 'landing', 'first_seen', 'referrer', 'last_referrer', 'last_referrer_time'].forEach(function (k) { if (d[k]) { out[k] = d[k]; } });
     out.form_page = window.location.pathname;
     out.consent = adsConsent() ? 'yes' : 'no';
     return Object.keys(out).map(function (k) { return k + '=' + clean(out[k]); }).join('; ');
