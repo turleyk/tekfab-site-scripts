@@ -7,7 +7,8 @@ The full maintenance rules live in the private repo `turleyk/tekfab-website-code
 Read them before planning or making any change.
 
 Short version:
-- Plan and log every change in Zoho Projects, KMP 1 – TekFab Shop & Quote Forms (tag "Claude logged").
+- Code changes are planned and logged in Zoho Projects, KMP 14 – Application Estate and Extensions (tag "Claude logged"),
+  which owns TekFab's software estate. KMP 1 – TekFab Shop & Quote Forms keeps the shop's requirements and sign-off.
 - Edit `src/*.js`, run `./build.sh`, commit `src/` and `site.js` together. Never edit `site.js` directly.
 - This repo holds only what GitHub serves. Page snippets (guide pages etc.) and Header Code live in
   `tekfab-website-code/zoho/`; `deploy-map.yaml` there lists where every piece is deployed.
