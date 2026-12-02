@@ -6,6 +6,10 @@ Scripts for shop.tekfab.co.uk (Zoho Commerce), served by GitHub Pages at
 Zoho's Header Code loads that file with one line, so changes go live by committing here.
 GitHub Pages updates within about 10 minutes. No Zoho publish is needed for these scripts.
 
+**Who changes this repo:** All code changes to this repo are planned and logged in Zoho Projects **KMP 14 – Application Estate and Extensions**
+(Claude project "Application Estate and Extensions"), which owns TekFab's software estate (from 2 Dec 2026). KMP 1 – TekFab Shop & Quote Forms keeps the
+shop's requirements and sign-off; Keith approves every push, because a push here changes the live shop.
+
 Nothing in this repo is secret. Business notes and history live in the private repo `tekfab-website-code`.
 The maintenance rules (who approves, how changes are logged and tested, change log) are in that repo's `MAINTENANCE.md`,
 and its `deploy-map.yaml` lists every piece of code and where it is deployed.
