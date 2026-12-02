@@ -3,6 +3,8 @@
 Scripts for shop.tekfab.co.uk (Zoho Commerce), served by GitHub Pages at
 `https://scripts.tekfab.co.uk/site.js` (GitHub Pages, custom domain set in the `CNAME` file).
 
+**Estate register:** every piece of TekFab software, which repo holds it and where it is live – see [`ESTATE.md` in turleyk/tekfab-zoho-automation](https://github.com/turleyk/tekfab-zoho-automation/blob/main/ESTATE.md).
+
 Zoho's Header Code loads that file with one line, so changes go live by committing here.
 GitHub Pages updates within about 10 minutes. No Zoho publish is needed for these scripts.
 
