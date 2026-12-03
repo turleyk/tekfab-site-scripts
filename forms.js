@@ -1,4 +1,4 @@
-/* TekFab form tracking for www.tekfab.co.uk. Built 2026-11-30T13:48Z from src/00-core.js and src/66-form-tracking.js. Do not edit forms.js directly. */
+/* TekFab form tracking for www.tekfab.co.uk. Built 2026-12-03T10:43Z from src/00-core.js and src/66-form-tracking.js. Do not edit forms.js directly. */
 (function () {
 
 // TekFab site scripts core helpers. Loaded from Zoho Commerce Header Code via GitHub Pages.
@@ -105,6 +105,8 @@ TF.ready(function () {
     ['click_time', 'click_page', 'landing', 'first_seen', 'referrer', 'last_referrer', 'last_referrer_time'].forEach(function (k) { if (d[k]) { out[k] = d[k]; } });
     out.form_page = window.location.pathname;
     out.consent = adsConsent() ? 'yes' : 'no';
+    // Keith's / Claude's own test submissions (see 05-internal-traffic.js); not in forms.js on www.tekfab.co.uk.
+    if (TF.isInternal && TF.isInternal()) { out.internal = 'yes'; }
     return Object.keys(out).map(function (k) { return k + '=' + clean(out[k]); }).join('; ');
   }
 

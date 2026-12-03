@@ -88,6 +88,8 @@ TF.ready(function () {
     ['click_time', 'click_page', 'landing', 'first_seen', 'referrer', 'last_referrer', 'last_referrer_time'].forEach(function (k) { if (d[k]) { out[k] = d[k]; } });
     out.form_page = window.location.pathname;
     out.consent = adsConsent() ? 'yes' : 'no';
+    // Keith's / Claude's own test submissions (see 05-internal-traffic.js); not in forms.js on www.tekfab.co.uk.
+    if (TF.isInternal && TF.isInternal()) { out.internal = 'yes'; }
     return Object.keys(out).map(function (k) { return k + '=' + clean(out[k]); }).join('; ');
   }
 

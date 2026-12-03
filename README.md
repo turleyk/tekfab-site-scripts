@@ -21,6 +21,7 @@ Rule: this repo holds only what GitHub serves itself. Anything pasted into Zoho 
 | File | What it does |
 |------|--------------|
 | `src/00-core.js` | Helpers: run code when the page is ready, add CSS. |
+| `src/05-internal-traffic.js` | Internal traffic flag (3 Dec 2026, KMP 14). Opening the shop with `#tf-internal-<private code>` marks that browser as internal (localStorage `tf_internal`); `#tf-internal-off` clears it. Only the SHA-256 hash of the code is in this file. While on, GA4 events carry `traffic_type=internal` (removed by GA4's Internal Traffic data filter) and the quote form Tracking field gets `internal=yes`, so test tickets show in Desk. Needed once per browser/device. |
 | `src/10-filter-sort.js` | Sorts size filter options numerically on category pages and shows the smallest 15 until "Show All Filters" (fixed 27 Nov 2026, KMP 1 AZS9-I20). |
 | `src/30-size-notice-box.js` | On lantern product pages, adds the "Need a different size?" box, pointing to the size finder on the category page, with a "Get a Custom Quote" button that opens the quote form pre-filled with the listing's width and length. |
 | `src/40-trust-box.js` | On lantern product pages, adds the reassurance box under the price and hides the empty coupons and ratings sections. Defines `TF.TRUST_LINES`, the one reassurance list shared with the basket box (no phone hours, 27 Nov 2026). |
