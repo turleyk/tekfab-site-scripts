@@ -10,7 +10,7 @@
 // - Also used on www.tekfab.co.uk (built into forms.js; Zoho Sites header sets the same defaults). The choice cookie is
 //   shared by both sites.
 // - This file shows the banner, stores the choice in the first-party cookie tf_consent for 6 months, sends the
-//   Consent Mode UPDATE to Google, and lets the visitor change their mind ("Cookie settings" button, or #tf-cookies).
+//   Consent Mode UPDATE to Google, and lets the visitor change their mind ("Cookie settings" link added to the footer, or any link to #tf-cookies).
 // UK rules followed (ICO guidance on storage and access technologies, 2025): Reject all is as easy and as prominent
 // as Accept all; no optional cookie before consent; nothing pre-ticked; doing nothing is not consent.
 //
@@ -109,11 +109,8 @@ if (window.TF_CONSENT_MODE) {
     '.tfc-sw input:checked+span{background:#16a34a}.tfc-sw input:checked+span:before{transform:translateX(20px)}' +
     '.tfc-sw input:disabled+span{opacity:.6;cursor:default}' +
     '.tfc-save{margin-top:6px}' +
-    '.tfc-reopen{position:fixed;left:12px;bottom:12px;z-index:2147482999;background:#0f1d33;color:#fff;border:1px solid rgba(255,255,255,.4);' +
-    'border-radius:20px;padding:6px 12px;font:12px/1.2 Inter,system-ui,sans-serif;cursor:pointer;opacity:.85}' +
-    '.tfc-reopen:hover{opacity:1}' +
     '@media (max-width:640px){.tfc-in{padding:14px 14px}.tfc-btns{width:100%}.tfc-btn{flex:1 1 40%;min-width:0}' +
-    '.tfc-txt{font-size:14px}.tfc-d{display:none}.tfc-m{display:block}.tfc-reopen{bottom:8px;left:8px}}'
+    '.tfc-txt{font-size:14px}.tfc-d{display:none}.tfc-m{display:block}}'
   );
 
   var tfcBox = null, tfcReopen = null;
@@ -124,19 +121,38 @@ if (window.TF_CONSENT_MODE) {
     tfcShowReopen();
   };
 
+  // Way back in: a "Cookie settings" link added to the site footer next to "Privacy Policy" (Keith, 9 Dec 2026: no
+  // floating button). Any link to #tf-cookies also opens the panel. If no footer link is found, nothing is added; the
+  // privacy policy page and #tf-cookies still work.
+  var tfcFooterTries = 0;
   var tfcShowReopen = function () {
     if (tfcReopen || !document.body) { return; }
-    tfcReopen = document.createElement('button');
-    tfcReopen.type = 'button';
-    tfcReopen.className = 'tfc-reopen';
-    tfcReopen.textContent = 'Cookie settings';
-    tfcReopen.addEventListener('click', function () { TF.openConsent(true); });
-    document.body.appendChild(tfcReopen);
+    var priv = [].slice.call(document.querySelectorAll('a')).filter(function (a) {
+      return /privacy/i.test(a.textContent || '') && a.closest && a.closest('li');
+    }).pop();
+    if (!priv) {
+      if (tfcFooterTries++ < 10) { setTimeout(tfcShowReopen, 800); }
+      return;
+    }
+    var li = priv.closest('li');
+    var copy = li.cloneNode(true);
+    var link = copy.querySelector('a');
+    [].slice.call(copy.querySelectorAll('a')).slice(1).forEach(function (x) { x.parentNode.removeChild(x); });
+    link.setAttribute('href', '#tf-cookies');
+    link.removeAttribute('target');
+    link.textContent = 'Cookie settings';
+    link.className = (link.className ? link.className + ' ' : '') + 'tfc-footer-link';
+    li.parentNode.insertBefore(copy, li.nextSibling);
+    tfcReopen = copy;
   };
+
+  document.addEventListener('click', function (e) {
+    var a = e.target && e.target.closest && e.target.closest('a[href$="#tf-cookies"]');
+    if (a) { e.preventDefault(); TF.openConsent(true); }
+  }, true);
 
   TF.openConsent = function (showPanel) {
     if (tfcBox) { if (showPanel) { tfcBox.classList.add('tfc-open'); } return; }
-    if (tfcReopen && tfcReopen.parentNode) { tfcReopen.parentNode.removeChild(tfcReopen); tfcReopen = null; }
     var c = TF.consent;
     tfcBox = document.createElement('div');
     tfcBox.className = 'tfc' + (showPanel ? ' tfc-open' : '');
