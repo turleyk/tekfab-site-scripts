@@ -91,7 +91,7 @@ if (window.TF_CONSENT_MODE) {
     '.tfc *{box-sizing:border-box}' +
     '.tfc-in{max-width:1100px;margin:0 auto;padding:18px 20px;display:flex;gap:18px;align-items:center;flex-wrap:wrap}' +
     '.tfc-txt{flex:1 1 420px;margin:0}' +
-    '.tfc-txt strong{display:block;font-size:17px;margin-bottom:2px}' +
+    '.tfc-txt strong{display:block;font-size:17px;margin-bottom:2px}.tfc-txt p{margin:0}.tfc-m{display:none}' +
     '.tfc a{color:#7dd3fc;text-decoration:underline}' +
     '.tfc-btns{display:flex;gap:10px;flex-wrap:wrap;align-items:center}' +
     '.tfc-btn{min-width:130px;padding:11px 18px;border-radius:8px;border:2px solid #fff;background:#fff;color:#0f1d33;' +
@@ -113,7 +113,7 @@ if (window.TF_CONSENT_MODE) {
     'border-radius:20px;padding:6px 12px;font:12px/1.2 Inter,system-ui,sans-serif;cursor:pointer;opacity:.85}' +
     '.tfc-reopen:hover{opacity:1}' +
     '@media (max-width:640px){.tfc-in{padding:14px 14px}.tfc-btns{width:100%}.tfc-btn{flex:1 1 40%;min-width:0}' +
-    '.tfc-txt{font-size:14px}.tfc-reopen{bottom:8px;left:8px}}'
+    '.tfc-txt{font-size:14px}.tfc-d{display:none}.tfc-m{display:block}.tfc-reopen{bottom:8px;left:8px}}'
   );
 
   var tfcBox = null, tfcReopen = null;
@@ -144,10 +144,20 @@ if (window.TF_CONSENT_MODE) {
     tfcBox.setAttribute('aria-label', 'Cookie choices');
     tfcBox.innerHTML =
       '<div class="tfc-in">' +
-        '<p class="tfc-txt"><strong>Cookies on TekFab</strong>' +
-        'We use essential cookies to run our website and shop. With your OK we\'d also like to use analytics cookies to see how ' +
-        'our sites are used, and marketing cookies to measure our Google adverts. This helps us improve them and keep ' +
-        'prices down. You can change your mind at any time. <a href="' + TF_PRIVACY_URL + '" target="_blank" rel="noopener">Privacy policy</a></p>' +
+        // Wording agreed with Keith 9 Dec 2026: warmer text on larger screens, short text on phones. No advertiser is
+        // named here; Google is named in Manage cookies and the privacy policy.
+        '<div class="tfc-txt">' +
+          '<p class="tfc-d"><strong>Your privacy, your choice</strong>' +
+          'We\'re a small Staffordshire business, and we\'d rather be upfront with you. A few essential cookies keep the ' +
+          'site and your basket working. With your OK, we\'d also like to see which pages are useful and which of our ' +
+          'adverts bring people here, so we don\'t waste money on adverts that don\'t work. We never sell your data or show ' +
+          'you adverts that follow you around. Say no and everything still works. ' +
+          '<a href="' + TF_PRIVACY_URL + '" target="_blank" rel="noopener">Privacy policy</a></p>' +
+          '<p class="tfc-m"><strong>Cookies, honestly</strong>' +
+          'Essential cookies keep the site working. With your OK we\'ll also see how the site is used and which adverts ' +
+          'bring people here. We never sell your data or show you adverts that follow you around. Change your mind any ' +
+          'time. <a href="' + TF_PRIVACY_URL + '" target="_blank" rel="noopener">Privacy policy</a></p>' +
+        '</div>' +
         '<div class="tfc-btns">' +
           '<button type="button" class="tfc-btn" data-tfc="reject">Reject all</button>' +
           '<button type="button" class="tfc-btn" data-tfc="accept">Accept all</button>' +
