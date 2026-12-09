@@ -151,7 +151,7 @@ if (window.TF_CONSENT_MODE) {
           'We\'re a small Staffordshire business, and we\'d rather be upfront with you. A few essential cookies keep the ' +
           'site and your basket working. With your OK, we\'d also like to see which pages are useful and which of our ' +
           'adverts bring people here, so we don\'t waste money on adverts that don\'t work. We never sell your data or show ' +
-          'you adverts that follow you around. Say no and everything still works. ' +
+          'you adverts that follow you around. ' +
           '<a href="' + TF_PRIVACY_URL + '" target="_blank" rel="noopener">Privacy policy</a></p>' +
           '<p class="tfc-m"><strong>Cookies, honestly</strong>' +
           'Essential cookies keep the site working. With your OK we\'ll also see how the site is used and which adverts ' +

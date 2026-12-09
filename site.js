@@ -1,4 +1,4 @@
-/* TekFab site scripts for shop.tekfab.co.uk. Built 2026-12-09T19:48Z from src/. Do not edit site.js directly. */
+/* TekFab site scripts for shop.tekfab.co.uk. Built 2026-12-09T20:07Z from src/. Do not edit site.js directly. */
 (function () {
 
 // TekFab site scripts core helpers. Loaded from Zoho Commerce Header Code via GitHub Pages.
@@ -236,7 +236,7 @@ if (window.TF_CONSENT_MODE) {
           'We\'re a small Staffordshire business, and we\'d rather be upfront with you. A few essential cookies keep the ' +
           'site and your basket working. With your OK, we\'d also like to see which pages are useful and which of our ' +
           'adverts bring people here, so we don\'t waste money on adverts that don\'t work. We never sell your data or show ' +
-          'you adverts that follow you around. Say no and everything still works. ' +
+          'you adverts that follow you around. ' +
           '<a href="' + TF_PRIVACY_URL + '" target="_blank" rel="noopener">Privacy policy</a></p>' +
           '<p class="tfc-m"><strong>Cookies, honestly</strong>' +
           'Essential cookies keep the site working. With your OK we\'ll also see how the site is used and which adverts ' +
