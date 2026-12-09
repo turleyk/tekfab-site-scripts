@@ -7,6 +7,8 @@
 //   sets window.TF_CONSENT_MODE = 1. This file does nothing unless that flag is set, so it can go live first.
 // - "Advanced" Consent Mode: Google's tag still loads for everyone; without consent it sends cookie-free pings only,
 //   which Google uses to model conversions. url_passthrough keeps the ad click ID in links instead of a cookie.
+// - Also used on www.tekfab.co.uk (built into forms.js; Zoho Sites header sets the same defaults). The choice cookie is
+//   shared by both sites.
 // - This file shows the banner, stores the choice in the first-party cookie tf_consent for 6 months, sends the
 //   Consent Mode UPDATE to Google, and lets the visitor change their mind ("Cookie settings" button, or #tf-cookies).
 // UK rules followed (ICO guidance on storage and access technologies, 2025): Reject all is as easy and as prominent
@@ -57,8 +59,12 @@ TF.setConsent = function (analytics, marketing) {
   var date = String(d.getFullYear()) + ('0' + (d.getMonth() + 1)).slice(-2) + ('0' + d.getDate()).slice(-2);
   var id = TF.consent.id || Math.random().toString(36).slice(2, 10);
   var value = ['v1', analytics ? 'a1' : 'a0', marketing ? 'm1' : 'm0', date, id].join('.');
+  // One choice covers www.tekfab.co.uk and shop.tekfab.co.uk (cookie on .tekfab.co.uk, 9 Dec 2026). Choices made
+  // before then were host-only shop cookies; remove that copy so only the shared one is read.
+  var shared = /(^|\.)tekfab\.co\.uk$/.test(window.location.hostname) ? '; domain=.tekfab.co.uk' : '';
+  if (shared) { document.cookie = TF_CONSENT_COOKIE + '=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/'; }
   document.cookie = TF_CONSENT_COOKIE + '=' + value + '; max-age=' + (TF_CONSENT_DAYS * 86400) +
-    '; path=/; SameSite=Lax' + (window.location.protocol === 'https:' ? '; Secure' : '');
+    '; path=/' + shared + '; SameSite=Lax' + (window.location.protocol === 'https:' ? '; Secure' : '');
   var before = TF.consent;
   TF.consent = { decided: true, analytics: analytics, marketing: marketing, id: id };
   tfConsentGtag('consent', 'update', tfConsentSignals(analytics, marketing));
@@ -129,8 +135,8 @@ if (window.TF_CONSENT_MODE) {
     tfcBox.innerHTML =
       '<div class="tfc-in">' +
         '<p class="tfc-txt"><strong>Cookies on TekFab</strong>' +
-        'We use essential cookies to run the shop. With your OK we\'d also like to use analytics cookies to see how ' +
-        'the site is used, and marketing cookies to measure our Google adverts. This helps us improve the shop and keep ' +
+        'We use essential cookies to run our website and shop. With your OK we\'d also like to use analytics cookies to see how ' +
+        'our sites are used, and marketing cookies to measure our Google adverts. This helps us improve them and keep ' +
         'prices down. You can change your mind at any time. <a href="' + TF_PRIVACY_URL + '" target="_blank" rel="noopener">Privacy policy</a></p>' +
         '<div class="tfc-btns">' +
           '<button type="button" class="tfc-btn" data-tfc="reject">Reject all</button>' +
@@ -140,11 +146,11 @@ if (window.TF_CONSENT_MODE) {
       '</div>' +
       '<div class="tfc-panel">' +
         '<div class="tfc-cat"><label class="tfc-sw"><input type="checkbox" checked disabled aria-label="Essential cookies (always on)"><span></span></label>' +
-          '<div><h3>Essential (always on)</h3><p>Needed for the shop to work: your basket, checkout, security and remembering ' +
-          'your cookie choice. Set by Zoho Commerce and TekFab (tf_consent).</p></div></div>' +
+          '<div><h3>Essential (always on)</h3><p>Needed for the sites to work: your basket, checkout, security and remembering ' +
+          'your cookie choice. Set by Zoho and TekFab (tf_consent).</p></div></div>' +
         '<div class="tfc-cat"><label class="tfc-sw"><input type="checkbox" data-tfc-cat="analytics" aria-label="Analytics cookies"' + (c.analytics ? ' checked' : '') + '><span></span></label>' +
           '<div><h3>Analytics</h3><p>Google Analytics (_ga cookies) tells us which pages are visited and how people use the ' +
-          'shop, so we can improve it.</p></div></div>' +
+          'site and shop, so we can improve them.</p></div></div>' +
         '<div class="tfc-cat"><label class="tfc-sw"><input type="checkbox" data-tfc-cat="marketing" aria-label="Marketing cookies"' + (c.marketing ? ' checked' : '') + '><span></span></label>' +
           '<div><h3>Marketing</h3><p>Google Ads (_gcl cookies) lets us see which of our adverts lead to quote requests and orders. ' +
           'We also remember the advert you came from so we can match it to your quote request. We do not use ' +

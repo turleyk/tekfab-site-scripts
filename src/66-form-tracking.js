@@ -84,7 +84,7 @@ TF.ready(function () {
   document.addEventListener('tf-consent', function () { save(data); });
 
   // Without marketing consent nothing is stored, so carry the ad click ID and utm_* tags in the address instead:
-  // when the visitor follows a link to another shop page, the tags from this page's address are added to it
+  // when the visitor follows a link to another TekFab page (shop or www), the tags from this page's address are added to it
   // (the Header Code gclid fix keeps them when Zoho rewrites the address). No cookie or storage is used, so the
   // quote form can still record "came from a Google ad" for visitors who reject cookies (9 Dec 2026).
   var carry = {};
@@ -96,7 +96,7 @@ TF.ready(function () {
       if (!a) { return; }
       try {
         var u = new URL(a.getAttribute('href'), window.location.href);
-        if (u.hostname !== window.location.hostname || !/^https?:$/.test(u.protocol)) { return; }
+        if (!/(^|\.)tekfab\.co\.uk$/.test(u.hostname) || !/^https?:$/.test(u.protocol)) { return; }
         var changed = false;
         Object.keys(carry).forEach(function (k) { if (!u.searchParams.has(k)) { u.searchParams.set(k, carry[k]); changed = true; } });
         if (changed) { a.setAttribute('href', u.toString()); }
