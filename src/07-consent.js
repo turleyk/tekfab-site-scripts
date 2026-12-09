@@ -19,6 +19,12 @@ var TF_CONSENT_COOKIE = 'tf_consent';
 var TF_CONSENT_DAYS = 182;
 var TF_PRIVACY_URL = 'https://www.tekfab.co.uk/privacy-policy';
 
+// Before 9 Dec 2026 19:20 the choice was a shop-only cookie; since then it is shared on .tekfab.co.uk. If a browser has
+// both, the browser lists the old shop-only one first, so a newer choice made on www would be ignored. Remove the
+// shop-only copy (a delete without a domain only touches that one) and tell Google the shared choice.
+var tfConsentHadOld = (document.cookie.match(/(?:^|; )tf_consent=/g) || []).length > 1;
+if (tfConsentHadOld) { document.cookie = 'tf_consent=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/'; }
+
 TF.consent = (function () {
   var m = document.cookie.match(/(?:^|; )tf_consent=([^;]*)/);
   var p = m ? decodeURIComponent(m[1]).split('.') : [];
@@ -35,6 +41,10 @@ function tfConsentSignals(analytics, marketing) {
   var a = analytics ? 'granted' : 'denied', m = marketing ? 'granted' : 'denied';
   // ad_personalization stays denied: TekFab does not use remarketing/personalised ads (the banner says so).
   return { analytics_storage: a, ad_storage: m, ad_user_data: m, ad_personalization: 'denied' };
+}
+
+if (tfConsentHadOld && window.TF_CONSENT_MODE && TF.consent.decided) {
+  tfConsentGtag('consent', 'update', tfConsentSignals(TF.consent.analytics, TF.consent.marketing));
 }
 
 // Remove Google cookies when consent is withdrawn (they were set while it was granted).
