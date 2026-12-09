@@ -38,6 +38,8 @@ TF.ready(function () {
   }
   function clean(v) { return String(v || '').replace(/[;\r\n]/g, ' ').slice(0, 300); }
   function load() {
+    // Without marketing consent, details stored earlier (e.g. on www before its banner, 9 Dec 2026) are not used.
+    if (!adsConsent()) { try { localStorage.removeItem(STORE); } catch (e) {} return {}; }
     try { return JSON.parse(localStorage.getItem(STORE) || '{}') || {}; } catch (e) { return {}; }
   }
   function save(data) {

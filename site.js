@@ -1,4 +1,4 @@
-/* TekFab site scripts for shop.tekfab.co.uk. Built 2026-12-09T19:28Z from src/. Do not edit site.js directly. */
+/* TekFab site scripts for shop.tekfab.co.uk. Built 2026-12-09T19:31Z from src/. Do not edit site.js directly. */
 (function () {
 
 // TekFab site scripts core helpers. Loaded from Zoho Commerce Header Code via GitHub Pages.
@@ -1229,6 +1229,8 @@ TF.ready(function () {
   }
   function clean(v) { return String(v || '').replace(/[;\r\n]/g, ' ').slice(0, 300); }
   function load() {
+    // Without marketing consent, details stored earlier (e.g. on www before its banner, 9 Dec 2026) are not used.
+    if (!adsConsent()) { try { localStorage.removeItem(STORE); } catch (e) {} return {}; }
     try { return JSON.parse(localStorage.getItem(STORE) || '{}') || {}; } catch (e) { return {}; }
   }
   function save(data) {
