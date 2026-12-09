@@ -1,4 +1,4 @@
-/* TekFab form tracking for www.tekfab.co.uk. Built 2026-12-03T10:43Z from src/00-core.js and src/66-form-tracking.js. Do not edit forms.js directly. */
+/* TekFab form tracking for www.tekfab.co.uk. Built 2026-12-09T18:49Z from src/00-core.js and src/66-form-tracking.js. Do not edit forms.js directly. */
 (function () {
 
 // TekFab site scripts core helpers. Loaded from Zoho Commerce Header Code via GitHub Pages.
@@ -20,8 +20,10 @@ TF.css = function (text) {
 // with the Google Ads click ID and first-visit details, so the Desk ticket and later the Books quote can be linked
 // back to the ad click (offline conversions). Format: "key=value; key=value" (same style as the Desk Setup field).
 //
-// Consent: values are only kept between pages when Google's own ads cookie (_gcl_au / _gcl_aw) exists, which Google
-// only sets once ad storage is allowed. Without it, only the current page's address is used.
+// Consent: values are only kept between pages (localStorage tf_track_v1) when the visitor has allowed marketing
+// cookies. On the shop that is TekFab's own banner (07-consent.js, TF.consent, 9 Dec 2026); where that banner is not
+// running (www.tekfab.co.uk via forms.js) it falls back to Google's own ads cookie (_gcl_au / _gcl_aw), which Google
+// only sets once ad storage is allowed. Without consent, only the current page's address is used.
 TF.ready(function () {
   var STORE = 'tf_track_v1';
   // Any source, no fixed list: click IDs are any address tag ending in clid/clkid/braid/click_id/clickid/fat_id
@@ -47,7 +49,10 @@ TF.ready(function () {
     var parts = v.split('.');
     return parts.length >= 3 ? parts.slice(2).join('.') : '';
   }
-  function adsConsent() { return !!(cookie('_gcl_au') || cookie('_gcl_aw') || cookie('_gcl_gb')); }
+  function adsConsent() {
+    if (window.TF_CONSENT_MODE && TF.consent) { return !!TF.consent.marketing; }
+    return !!(cookie('_gcl_au') || cookie('_gcl_aw') || cookie('_gcl_gb'));
+  }
   function clean(v) { return String(v || '').replace(/[;\r\n]/g, ' ').slice(0, 300); }
   function load() {
     try { return JSON.parse(localStorage.getItem(STORE) || '{}') || {}; } catch (e) { return {}; }
@@ -92,6 +97,31 @@ TF.ready(function () {
     newUtms.forEach(function (k) { data[k] = val(k); });
   }
   save(data);
+  // If the visitor accepts marketing cookies later on this page, keep what this page view recorded.
+  document.addEventListener('tf-consent', function () { save(data); });
+
+  // Without marketing consent nothing is stored, so carry the ad click ID and utm_* tags in the address instead:
+  // when the visitor follows a link to another shop page, the tags from this page's address are added to it
+  // (the Header Code gclid fix keeps them when Zoho rewrites the address). No cookie or storage is used, so the
+  // quote form can still record "came from a Google ad" for visitors who reject cookies (9 Dec 2026).
+  var carry = {};
+  if (params) { params.forEach(function (v, k) { if (v && (CLICK_RE.test(k) || UTM_RE.test(k))) { carry[k] = v; } }); }
+  if (Object.keys(carry).length) {
+    var decorate = function (ev) {
+      if (adsConsent()) { return; }
+      var a = ev.target && ev.target.closest ? ev.target.closest('a[href]') : null;
+      if (!a) { return; }
+      try {
+        var u = new URL(a.getAttribute('href'), window.location.href);
+        if (u.hostname !== window.location.hostname || !/^https?:$/.test(u.protocol)) { return; }
+        var changed = false;
+        Object.keys(carry).forEach(function (k) { if (!u.searchParams.has(k)) { u.searchParams.set(k, carry[k]); changed = true; } });
+        if (changed) { a.setAttribute('href', u.toString()); }
+      } catch (e) {}
+    };
+    document.addEventListener('click', decorate, true);
+    document.addEventListener('auxclick', decorate, true);
+  }
 
   // 2. Build the value for the form's hidden Tracking field.
   function trackingValue() {
