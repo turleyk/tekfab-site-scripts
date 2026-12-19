@@ -3,9 +3,11 @@
 // Zoho's theme puts the title, description, size box and price ahead of the photo in one column. The order is changed
 // with CSS only: nothing is moved in the page, and desktop (992px and up) is untouched. If the theme changes and the
 // parts aren't found, nothing is applied and the page keeps Zoho's own order.
+// The size box ends up below Add to Cart, so a short link to the same size finder goes under the price: each listing is
+// one set size, and a customer thought we only sold one (18 Dec 2026).
 // The bar never picks options for the customer (lanterns are made to order): with options missing it goes to the first
 // one; when all are chosen it presses Zoho's own Add to Cart button, so basket and tracking work as before.
-TF.css('.tf-buybar{display:none}\n@media (max-width:991px){\n' +
+TF.css('.tf-buybar,.tf-sizes-link{display:none}\n@media (max-width:991px){\n' +
   '.tf-pcol{display:flex !important;flex-direction:column !important}\n' +
   '.tf-pcol>*{order:60;width:100%}\n' +
   '.tf-pcol>.theme-desktop-product-data{display:contents !important}\n' +
@@ -14,6 +16,8 @@ TF.css('.tf-buybar{display:none}\n@media (max-width:991px){\n' +
   '.tf-pcol>.theme-desktop-product-data>.theme-product-name{order:2}\n' +
   '.tf-pcol>.theme-product-detail-image-container{order:3}\n' +
   '.tf-pcol>.theme-desktop-product-data>[data-zs-pricing-container]{order:4}\n' +
+  '.tf-pcol>.theme-desktop-product-data>.tf-sizes-link{order:4;display:flex;align-items:center;box-sizing:border-box;min-height:44px;width:auto;align-self:flex-start;' +
+  'font-family:inherit;font-size:15px;font-weight:600;line-height:1.3;color:#0369a1;text-decoration:underline}\n' +
   '.tf-pcol>.theme-desktop-product-data>.tf-trust-box{order:5}\n' +
   '.tf-pcol>.theme-desktop-product-data>.theme-short-desc-review-container{order:6}\n' +
   '.tf-pcol>.theme-product-varients-area{order:10}\n' +
@@ -104,6 +108,19 @@ TF.css('.tf-buybar{display:none}\n@media (max-width:991px){\n' +
     real.click();
   }
 
+  // "Other sizes available" under the price. Takes its address from the size box's button, so there is one list of links;
+  // no size box, no link. Phones and tablets only (CSS above).
+  function sizesLink(col) {
+    var to = document.querySelector('.size-notice-box .size-notice-btn');
+    var after = col.querySelector('.theme-desktop-product-data > [data-zs-pricing-container]');
+    if (!to || !after || col.querySelector('.tf-sizes-link')) { return; }
+    var a = document.createElement('a');
+    a.className = 'tf-sizes-link';
+    a.href = to.href;
+    a.textContent = 'Other sizes available \u2192';
+    after.insertAdjacentElement('afterend', a);
+  }
+
   // Only write when something changed, because the observer below watches these elements too.
   function setText(el, t) { if (el.textContent !== t) { el.textContent = t; } }
 
@@ -111,7 +128,7 @@ TF.css('.tf-buybar{display:none}\n@media (max-width:991px){\n' +
     var col = column();
     var real = col && cartButton(col);
     var price = col && firstShown(col.querySelectorAll('[data-zs-pricing-container] [data-zs-selling-price]'));
-    if (col) { col.classList.add('tf-pcol'); }
+    if (col) { col.classList.add('tf-pcol'); sizesLink(col); }
     var on = !!(real && !real.disabled && price);
     // While Zoho is adding to the basket its button may be disabled for a moment: keep the bar up.
     if (holding && bar) { on = true; }
