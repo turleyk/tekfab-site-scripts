@@ -28,10 +28,10 @@ TF.css('.tf-buybar{display:none}\n@media (max-width:991px){\n' +
   '.tf-buybar small{display:block;font-size:12px;color:#475569}\n' +
   '.tf-buybar button{flex:0 0 auto;display:flex;align-items:center;justify-content:center;min-height:48px;min-width:152px;margin:0;padding:0 20px;line-height:1.2;border:0;border-radius:6px;background:#0369a1;color:#fff;' +
   'font-family:inherit;font-size:15px;font-weight:700;cursor:pointer}\n' +
-  '.tf-buybar button:focus-visible{outline:3px solid #7dd3fc;outline-offset:2px}\n' +
-  '.tf-buybar button:disabled{opacity:.6}\n' +
+  '.tf-buybar button:focus-visible{outline:3px solid #0f172a;outline-offset:2px}\n' +
+  '.tf-buybar button[aria-disabled="true"]{opacity:.6}\n' +
   'body.tf-has-buybar{padding-bottom:calc(76px + env(safe-area-inset-bottom,0px))}\n' +
-  '.tf-opt-missing select{border-color:#b91c1c !important;box-shadow:0 0 0 2px rgba(185,28,28,.25) !important}\n}');
+  '.tf-opt-missing select,select.tf-opt-missing{border-color:#b91c1c !important;box-shadow:0 0 0 2px rgba(185,28,28,.25) !important}\n}\n@media print{.tf-buybar.tf-on{display:none}}');
 (function () {
   var LANTERN_SLUGS = ['ridged-aluminium-lantern-roof', 'single-vented-aluminium-lantern-roof',
                        'double-vented-aluminium-lantern-roof', 'pyramid-aluminium-lantern-roof'];
@@ -57,11 +57,22 @@ TF.css('.tf-buybar{display:none}\n@media (max-width:991px){\n' +
   }
   function cartButton(col) { return firstShown(col.querySelectorAll('[data-zs-add-to-cart]')); }
 
-  // Required options still on "Choose an option" (Zoho marks them data-validate="required").
+  // What the customer still has to choose: a size or style group with nothing picked, then required options still on
+  // "Choose an option" (Zoho marks them data-validate="required"). Hidden ones don't count, but ones inside a
+  // closed "Customize" section do, because goTo() opens it.
   function missing(col) {
-    return [].slice.call(col.querySelectorAll('select[data-validate="required"]')).filter(function (s) {
-      return s.selectedIndex < 1 || !s.value;
+    var picked = {}, first = {}, out = [];
+    [].slice.call(col.querySelectorAll('.theme-product-varients-area input[type="radio"]')).forEach(function (r) {
+      if (!r.name) { return; }
+      if (r.checked) { picked[r.name] = 1; }
+      if (!first[r.name] && shown(r.parentElement)) { first[r.name] = r; }
     });
+    Object.keys(first).forEach(function (n) { if (!picked[n]) { out.push(first[n]); } });
+    return out.concat([].slice.call(col.querySelectorAll('select[data-validate="required"]')).filter(function (s) {
+      var box = s.closest('details');
+      if ((!box || box.open) && !shown(s)) { return false; }
+      return s.selectedIndex < 1 || !s.value;
+    }));
   }
 
   function clearMarks(col) {
@@ -88,8 +99,8 @@ TF.css('.tf-buybar{display:none}\n@media (max-width:991px){\n' +
     var real = cartButton(col);
     if (!real) { return; }
     holding = true; // a double tap must not add two
-    btn.disabled = true;
-    setTimeout(function () { holding = false; btn.disabled = false; }, 2000);
+    btn.setAttribute('aria-disabled', 'true'); // not disabled: that would drop keyboard focus
+    setTimeout(function () { holding = false; btn.removeAttribute('aria-disabled'); }, 2000);
     real.click();
   }
 
@@ -135,6 +146,6 @@ TF.css('.tf-buybar{display:none}\n@media (max-width:991px){\n' +
     // Zoho re-draws parts of the page (e.g. after choosing options), so re-apply when that happens.
     var timer = null;
     new MutationObserver(function () { clearTimeout(timer); timer = setTimeout(safe, 300); })
-      .observe(document.body, { childList: true, subtree: true });
+      .observe(document.body, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ['disabled'] });
   });
 })();
