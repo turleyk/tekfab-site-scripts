@@ -26,7 +26,7 @@ TF.css('.tf-buybar{display:none}\n@media (max-width:991px){\n' +
   'padding:10px 16px;padding-bottom:calc(10px + env(safe-area-inset-bottom,0px));font-family:inherit}\n' +
   '.tf-buybar-price{font-size:18px;font-weight:700;line-height:1.2;color:#0f172a}\n' +
   '.tf-buybar small{display:block;font-size:12px;color:#475569}\n' +
-  '.tf-buybar button{flex:0 0 auto;min-height:48px;min-width:152px;padding:0 20px;border:0;border-radius:6px;background:#0369a1;color:#fff;' +
+  '.tf-buybar button{flex:0 0 auto;display:flex;align-items:center;justify-content:center;min-height:48px;min-width:152px;margin:0;padding:0 20px;line-height:1.2;border:0;border-radius:6px;background:#0369a1;color:#fff;' +
   'font-family:inherit;font-size:15px;font-weight:700;cursor:pointer}\n' +
   '.tf-buybar button:focus-visible{outline:3px solid #7dd3fc;outline-offset:2px}\n' +
   '.tf-buybar button:disabled{opacity:.6}\n' +
