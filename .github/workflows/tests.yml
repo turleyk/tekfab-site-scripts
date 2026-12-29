@@ -1,0 +1,18 @@
+# Runs the site script tests on every push and pull request. See tests/.
+name: Site script tests
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Product data tests
+        run: python3 tests/product_schema_test.py

@@ -26,7 +26,7 @@ Rule: this repo holds only what GitHub serves itself. Anything pasted into Zoho 
 | `src/10-filter-sort.js` | Sorts size filter options numerically on category pages and shows the smallest 15 until "Show All Filters" (fixed 27 Nov 2026, KMP 1 AZS9-I20). |
 | `src/30-size-notice-box.js` | On lantern product pages, adds the "Need a different size?" box, pointing to the size finder on the category page, with a "Get a Custom Quote" button that opens the quote form pre-filled with the listing's width and length. |
 | `src/40-trust-box.js` | On lantern product pages, adds the reassurance box under the price and hides the empty coupons and ratings sections. Defines `TF.TRUST_LINES`, the one reassurance list shared with the basket box (no phone hours, 27 Nov 2026). |
-| `src/42-product-schema.js` | On lantern product pages, adds Product structured data (name, price, images, brand, condition) built from the page, only when Zoho's own Product markup is missing (Zoho serves Googlebot a copy without it). Brand, material, colours and in-stock are fixed in the file. |
+| `src/42-product-schema.js` | On lantern product pages, adds Product structured data for Google (name, price, large photos, SKU, size, U-value, glass and upstand details, brand, condition) built from the page and Zoho's `window.zs_product`, only while Zoho's own Product markup is missing. Zoho's store script removes its markup as the page loads and usually puts it back about a second later; ours goes when Zoho's returns, so there are never two (29 Dec 2026, KMP 14 A5A7-T72). Brand, material, colours, in-stock and the specification names are fixed in the file. |
 | `src/43-product-phone-layout.js` | On lantern product pages up to 991px wide, changes the order with CSS so the photo, price and reassurance box come first and the size box sits below Add to Cart, puts an "Other sizes available" link to the size finder under the price, and adds a fixed bar with the price and a button. The button goes to the first option not chosen, then presses Zoho's own Add to Cart. Desktop is unchanged. |
 | `src/45-basket-checkout.js` | On the basket, adds the reassurance box (the shared `TF.TRUST_LINES`) and a quote link under Checkout. At checkout, hides the coupon code box (no codes in use). |
 | `src/55-size-finder.js` | On the four lantern category pages, adds the "Find your lantern size" box (nearest listed size via the existing filters, or a pre-filled quote) and crawlable "Common sizes" links. Replaced the older mobile quote box (`20-mobile-quote-widget.js`, retired 27 Nov 2026). Full width, lined up with the filter bar (sizes beside the form on wide screens); on phones it also caps the category hero at 190px and shows a "Buying guides" list when the theme hides the category description (27 Nov 2026). Sends GA4 events `size_finder_search` and `size_finder_result` (result = exact, nearest, not_listed, pyramid_not_square, no_sizes, error) so finder use can be measured (27 Nov 2026). |
@@ -42,6 +42,13 @@ Uptime check (not part of site.js):
 | `uptime/check-shop.mjs` | Checks 20 shop pages (fixed list plus random products from the sitemap), one every 10 s. Fails if any page is down. |
 | `uptime/pages.json` | The fixed pages it always checks, including the top Google Ads products. |
 | `.github/workflows/uptime.yml` | Runs the check every 3 hours and on demand; GitHub emails Keith if it fails. Results go to `uptime/log.csv` on the `uptime-log` branch. |
+
+Tests (not part of site.js):
+
+| File | What it does |
+|------|--------------|
+| `tests/product_schema_test.py` | Tests `src/42-product-schema.js` on made-up pages in headless Chrome: `python3 tests/product_schema_test.py`. Never touches the live shop. |
+| `.github/workflows/tests.yml` | Runs the tests on every push. |
 
 To change something, edit the file in `src/`, run `./build.sh`, and commit `src/`, `site.js` and `forms.js` together. `forms.js` (core, internal traffic flag, cookie banner and form tracking) is served at `https://scripts.tekfab.co.uk/forms.js` for www.tekfab.co.uk.
 
