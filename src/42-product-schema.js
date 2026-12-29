@@ -32,7 +32,7 @@
   function hasOtherProductMarkup() {
     var blocks = document.querySelectorAll('script[type="application/ld+json"]');
     for (var i = 0; i < blocks.length; i++) {
-      if (blocks[i].id !== BLOCK_ID && /"@type"\s*:\s*"Product"/.test(blocks[i].textContent)) { return true; }
+      if (blocks[i].id !== BLOCK_ID && /"@type"\s*:\s*\[?\s*"Product(Group)?"/.test(blocks[i].textContent)) { return true; }
     }
     return false;
   }
@@ -55,13 +55,13 @@
     return out.slice(0, 8);
   }
 
-  // Fallback if zs_product has no photos: the ones on the page, address kept whole, each photo once whatever its size.
+  // Fallback if zs_product has no photos: the ones on the page, large version, address ending kept, each photo once.
   function photosFromPage() {
     var seen = {}, out = [], imgs = document.querySelectorAll('img');
     for (var i = 0; i < imgs.length && out.length < 8; i++) {
       var src = imgs[i].currentSrc || imgs[i].src || '';
       var key = src.split('?')[0].replace(/\/\d+x\d+$/, '');
-      if (/\/product-images\//.test(src) && !seen[key]) { seen[key] = 1; out.push(src); }
+      if (/\/product-images\//.test(src) && !seen[key]) { seen[key] = 1; out.push(src.replace(/\/\d+x\d+(?=\?|$)/, '/1200x1200')); }
     }
     return out;
   }

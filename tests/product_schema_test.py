@@ -43,6 +43,7 @@ def set_zoho(ms, blocks):
 CASES = {
     'missing': (LANTERN, PRODUCT, ZOHO, PRICE, ''),
     'present': (LANTERN, PRODUCT, ZOHO_FULL, PRICE, ''),
+    'returns_as_list': (LANTERN, PRODUCT, ZOHO, PRICE, set_zoho(900, ZOHO + [{'@type': ['Product'], 'name': 'Zoho'}])),
     'returns': (LANTERN, PRODUCT, ZOHO, PRICE, set_zoho(900, ZOHO_FULL)),
     'returns_then_goes': (LANTERN, PRODUCT, ZOHO, PRICE, set_zoho(500, ZOHO_FULL) + set_zoho(1000, ZOHO)),
     'no_zs_product': (LANTERN, None, ZOHO, PRICE + IMGS, ''),
@@ -50,6 +51,7 @@ CASES = {
     'two_variants': (LANTERN, changed(variants=PRODUCT['variants'] * 2), ZOHO, PRICE, ''),
     'damaged': (LANTERN, changed(images=[None, 'x', {'url': 5}], variants=[{'sku': 7, 'options': [None, {'name': 1}]}],
                                  specification_group=[None, {'attributes': 'x'}, {'attributes': [None, {'name': 3, 'value': 4}]}]), ZOHO, PRICE, ''),
+    'throws': (LANTERN, PRODUCT, ZOHO, PRICE, "Object.defineProperty(zs_product,'images',{get:function(){throw new Error('x')}});"),
     'odd_values': (LANTERN, changed(images=[image(1, is_placeholder_image=True), {'url': '/zs-common/no-preview.jpg'}],
                                     variants=[{'sku': 'has space', 'options': [{'name': 'Width (mm)', 'value': 'wide'}]}]), ZOHO, PRICE, ''),
     'price_late': (LANTERN, PRODUCT, ZOHO, '<div id="late"></div>',
@@ -123,15 +125,17 @@ def main():
           and m.get('offers', {}).get('price') == '1601.58' and m['offers']['priceCurrency'] == 'GBP' and m['offers']['availability'] == 'https://schema.org/InStock')
     check('Zoho present: ours stays out', not r['present']['ours'] and r['present']['zoho_product'])
     check('Zoho comes back: ours is removed', not r['returns']['ours'] and r['returns']['zoho_product'])
+    check('Zoho comes back written as a list: ours is removed', not r['returns_as_list']['ours'])
     check('Zoho goes again: ours returns', bool(one('returns_then_goes')) and not r['returns_then_goes']['zoho_product'])
     f = one('no_zs_product')
-    check('no zs_product: page photos used, ending kept, no repeats', [i.split('/', 3)[3] for i in f.get('image', [])] == [
-        'product-images/P1.jpg/9001/400x400?storefront_domain=x', 'product-images/P2.jpg/9002/400x400?storefront_domain=x'] and 'sku' not in f)
+    check('no zs_product: page photos used, large, ending kept, no repeats', [i.split('/', 3)[3] for i in f.get('image', [])] == [
+        'product-images/P1.jpg/9001/1200x1200?storefront_domain=x', 'product-images/P2.jpg/9002/1200x1200?storefront_domain=x'] and 'sku' not in f)
     o = one('other_product')
     check("another product's data is ignored", bool(o) and not {'sku', 'size', 'image', 'additionalProperty'} & set(o))
     t = one('two_variants')
     check('two variants: no SKU or size, rest kept', bool(t) and 'sku' not in t and 'size' not in t and 'image' in t)
     check('damaged Zoho data: basic block still added', one('damaged').get('name') == 'A lantern')
+    check('reading Zoho data fails outright: basic block still added', one('throws').get('name') == 'A lantern')
     d = one('odd_values')
     check('placeholder photo, bad SKU and bad size left out', bool(d) and not {'sku', 'size', 'image'} & set(d))
     check('price arrives late: block still added', bool(one('price_late')))
